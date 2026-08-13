@@ -3,13 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Générateur de phrases - V1</title>
+    <title>Générateur de phrases - V2</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main class="generator">
       <h1 class="generator__title">Générateur de phrases</h1>
-      <p id="sentence" class="generator__sentence">Chargement...</p>
+
+      <div class="generator__actions">
+        <button id="generate-btn" class="button button--primary">
+          Générer une phrase
+        </button>
+      </div>
+
+      <ul id="history-list" class="generator__history"></ul>
     </main>
     <script src="app.js"></script>
   </body>

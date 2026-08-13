@@ -1,9 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const sentenceElement =
-    document.getElementById("sentence") ||
-    document.getElementById("sentence-container");
+  const generateBtn = document.getElementById("generate-btn");
+  const historyList = document.getElementById("history-list");
 
-  // Récupération du CSV via fetch
+  let sujets = [];
+  let verbes = [];
+  let complements = [];
+  const generatedSentences = new Set();
+
+  // Chargement initial du fichier CSV
   fetch("jeu-des-phrases.csv")
     .then((response) => {
       if (!response.ok) {
@@ -12,27 +16,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return response.text();
     })
     .then((csvText) => {
-      // Découpage et nettoyage des lignes
       const lines = csvText
         .trim()
         .split("\n")
         .map((line) => line.trim())
         .filter((line) => line.length > 0);
 
-      // Ignorer la ligne d'en-tête (Sujet,Verbe,Complément)
       const dataLines = lines.slice(1);
 
-      if (dataLines.length === 0) {
-        if (sentenceElement)
-          sentenceElement.textContent = "Aucune donnée disponible.";
-        return;
-      }
-
-      const sujets = [];
-      const verbes = [];
-      const complements = [];
-
-      // Distribution des mots dans 3 tableaux distincts
       dataLines.forEach((line) => {
         const parts = line.split(",");
         if (parts.length >= 3) {
@@ -41,22 +32,51 @@ document.addEventListener("DOMContentLoaded", () => {
           complements.push(parts.slice(2).join(",").trim());
         }
       });
-
-      // Tirage aléatoire indépendant dans chaque colonne
-      const randomSujet = sujets[Math.floor(Math.random() * sujets.length)];
-      const randomVerbe = verbes[Math.floor(Math.random() * verbes.length)];
-      const randomComplement =
-        complements[Math.floor(Math.random() * complements.length)];
-
-      // Assemblage et affichage
-      if (sentenceElement) {
-        sentenceElement.textContent = `${randomSujet} ${randomVerbe} ${randomComplement}.`;
-      }
     })
     .catch((error) => {
       console.error("Erreur lors du chargement du CSV :", error);
-      if (sentenceElement) {
-        sentenceElement.textContent = "Erreur lors du chargement de la phrase.";
-      }
     });
+
+  // Tirer un élément aléatoire dans un tableau
+  const getRandomElement = (array) =>
+    array[Math.floor(Math.random() * array.length)];
+
+  // Génération au clic
+  generateBtn.addEventListener("click", () => {
+    if (
+      sujets.length === 0 ||
+      verbes.length === 0 ||
+      complements.length === 0
+    ) {
+      alert("Les données CSV ne sont pas encore chargées.");
+      return;
+    }
+
+    // Vérification de la limite théorique de combinaisons uniques
+    const maxCombinations = sujets.length * verbes.length * complements.length;
+
+    if (generatedSentences.size >= maxCombinations) {
+      alert("Toutes les combinaisons uniques possibles ont été générées !");
+      generateBtn.disabled = true;
+      return;
+    }
+
+    let sentence = "";
+
+    // Boucle tant que la phrase tirée existe déjà dans le Set
+    do {
+      const randomSujet = getRandomElement(sujets);
+      const randomVerbe = getRandomElement(verbes);
+      const randomComplement = getRandomElement(complements);
+      sentence = `${randomSujet} ${randomVerbe} ${randomComplement}.`;
+    } while (generatedSentences.has(sentence));
+
+    // Ajout de la nouvelle phrase unique au Set
+    generatedSentences.add(sentence);
+
+    // Insertion du li en haut de la liste (prepend)
+    const li = document.createElement("li");
+    li.textContent = sentence;
+    historyList.prepend(li);
+  });
 });
