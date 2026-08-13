@@ -36,6 +36,9 @@ body {
 }
 
 .generator__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
   margin-bottom: 1.5rem;
 }
 
@@ -76,4 +79,13 @@ body {
 .button--primary:disabled {
   background-color: #6c757d;
   cursor: not-allowed;
+}
+
+.button--danger {
+  background-color: #dc3545;
+  color: #ffffff;
+}
+
+.button--danger:hover {
+  background-color: #bb2d3b;
 }

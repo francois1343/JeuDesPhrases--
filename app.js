@@ -1,13 +1,29 @@
 document.addEventListener("DOMContentLoaded", () => {
   const generateBtn = document.getElementById("generate-btn");
+  const resetBtn = document.getElementById("reset-btn");
   const historyList = document.getElementById("history-list");
+
+  const STORAGE_KEY = "generated_sentences_v3";
 
   let sujets = [];
   let verbes = [];
   let complements = [];
-  const generatedSentences = new Set();
 
-  // Chargement initial du fichier CSV
+  // Récupération des phrases sauvegardées dans le localStorage
+  let savedSentences = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  const generatedSentences = new Set(savedSentences);
+
+  // Helper pour insérer une phrase dans l'interface
+  const addSentenceToDOM = (sentenceText) => {
+    const li = document.createElement("li");
+    li.textContent = sentenceText;
+    historyList.prepend(li);
+  };
+
+  // Chargement initial du DOM avec les phrases déjà sauvegardées
+  savedSentences.forEach((sentence) => addSentenceToDOM(sentence));
+
+  // Chargement unique des données depuis le fichier CSV
   fetch("jeu-des-phrases.csv")
     .then((response) => {
       if (!response.ok) {
@@ -37,11 +53,10 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error("Erreur lors du chargement du CSV :", error);
     });
 
-  // Tirer un élément aléatoire dans un tableau
   const getRandomElement = (array) =>
     array[Math.floor(Math.random() * array.length)];
 
-  // Génération au clic
+  // Génération d'une nouvelle phrase sans doublons
   generateBtn.addEventListener("click", () => {
     if (
       sujets.length === 0 ||
@@ -52,7 +67,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Vérification de la limite théorique de combinaisons uniques
     const maxCombinations = sujets.length * verbes.length * complements.length;
 
     if (generatedSentences.size >= maxCombinations) {
@@ -63,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let sentence = "";
 
-    // Boucle tant que la phrase tirée existe déjà dans le Set
     do {
       const randomSujet = getRandomElement(sujets);
       const randomVerbe = getRandomElement(verbes);
@@ -71,12 +84,26 @@ document.addEventListener("DOMContentLoaded", () => {
       sentence = `${randomSujet} ${randomVerbe} ${randomComplement}.`;
     } while (generatedSentences.has(sentence));
 
-    // Ajout de la nouvelle phrase unique au Set
+    // Enregistrement dans le Set et dans le localStorage
     generatedSentences.add(sentence);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(Array.from(generatedSentences)),
+    );
 
-    // Insertion du li en haut de la liste (prepend)
-    const li = document.createElement("li");
-    li.textContent = sentence;
-    historyList.prepend(li);
+    // Ajout à l'affichage
+    addSentenceToDOM(sentence);
+  });
+
+  // Action de réinitialisation (Reset)
+  resetBtn.addEventListener("click", () => {
+    if (
+      confirm("Voulez-vous vraiment réinitialiser l'historique des phrases ?")
+    ) {
+      generatedSentences.clear();
+      localStorage.removeItem(STORAGE_KEY);
+      historyList.innerHTML = "";
+      generateBtn.disabled = false;
+    }
   });
 });
