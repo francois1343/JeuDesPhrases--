@@ -3,30 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Générateur de phrases</title>
+    <title>Générateur de phrases - V1</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main class="generator">
       <h1 class="generator__title">Générateur de phrases</h1>
-
-      <div class="generator__actions">
-        <!-- Boutons prévus pour la V2 et V3 -->
-        <button id="generate-btn" class="button button--primary">
-          Générer une phrase
-        </button>
-        <button id="reset-btn" class="button button--danger is-hidden">
-          Reset
-        </button>
-      </div>
-
-      <div id="sentence-container" class="generator__sentence">
-        <!-- V1 : La phrase générée au refresh s'affichera ici -->
-      </div>
-
-      <ul id="history-list" class="generator__history">
-        <!-- V2 & V3 : Les phrases s'afficheront ici -->
-      </ul>
+      <p id="sentence" class="generator__sentence">Chargement...</p>
     </main>
     <script src="app.js"></script>
   </body>
